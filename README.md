@@ -169,5 +169,6 @@ Three-layer anti-hallucination guardrail in `AskMatchService`:
 - **PWA Offline Scorecard:** `manifest.json`, Service Worker (`sw.js`), and `localStorage` snapshot cache allow offline scorecard viewing with an automatic catch-up banner.
 - **Wicket Push Notifications:** Opt-in browser/Service-Worker notification alert whenever a live wicket falls.
 - **Voice "Ask the match":** Web Speech API microphone button + SpeechSynthesis read-aloud button inside the Q&A widget.
-#   K r i k b u z z - L i v e  
+#   K r i k b u z z - L i v e 
+ 
  
