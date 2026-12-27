@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: MONGODB_URI
+        sync: false # Paste MongoDB Atlas URI: mongodb+srv://<user>:<pass>@cluster.mongodb.net/krikbuzz_live
+      - key: JWT_SECRET
+        generateValue: true # Auto-generates a secure random secret on Render
+      - key: ADMIN_EMAIL
+        sync: false # e.g. admin@krikbuzz.live
+      - key: ADMIN_PASSWORD
+        sync: false # Strong admin password
+      - key: ADMIN_NAME
+        value: Match Admin
+      - key: SIMULATOR_ENABLED
+        value: "true"
+      - key: SIMULATOR_INTERVAL_MS
+        value: "2500"
+      - key: DEMO_OVERS
+        value: "5"
+      # Optional G1 Redis Pub/Sub (set REDIS_ENABLED=true and paste Upstash rediss:// URL)
+      - key: REDIS_ENABLED
+        value: "false"
+      - key: REDIS_URL
+        sync: false
+      # Live AI provider (provide at least one key; AI_PROVIDER=auto picks whichever is set)
+      - key: AI_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-flash-latest
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: qwen/qwen3.8-27b
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: meta-llama/llama-3.1-8b-instruct:free

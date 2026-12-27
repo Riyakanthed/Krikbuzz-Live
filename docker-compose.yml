@@ -1,0 +1,72 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  # Primary backend instance (runs the demo ball simulator and publishes to Redis pub/sub)
+  backend-1:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      - mongo
+      - redis
+    environment:
+      PORT: 8080
+      MONGODB_URI: mongodb://mongo:27017/krikbuzz_live
+      REDIS_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SIMULATOR_ENABLED: "true"
+      SIMULATOR_INTERVAL_MS: 2500
+      DEMO_OVERS: 5
+      JWT_SECRET: ${JWT_SECRET:-krikbuzz-live-super-secret-signing-key-change-in-production-2026-xyz}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.live}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345}
+      AI_PROVIDER: ${AI_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+
+  # Second backend instance (G1: scales WebSocket hub across 2 instances via Redis pub/sub!)
+  backend-2:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      - mongo
+      - redis
+    environment:
+      PORT: 8080
+      MONGODB_URI: mongodb://mongo:27017/krikbuzz_live
+      REDIS_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SIMULATOR_ENABLED: "false"
+      JWT_SECRET: ${JWT_SECRET:-krikbuzz-live-super-secret-signing-key-change-in-production-2026-xyz}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.live}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345}
+      AI_PROVIDER: ${AI_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend-1
+      - backend-2
+    ports:
+      - "80:80"
+
+volumes:
+  mongo_data:

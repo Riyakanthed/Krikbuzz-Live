@@ -1,0 +1,20 @@
+# Environment & secrets (NEVER commit!)
+.env
+.env.local
+.env.*.local
+*.env
+
+# Java / Maven
+backend/target/
+*.log
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+node_modules/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
